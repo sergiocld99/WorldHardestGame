@@ -4,6 +4,7 @@ import CircleEntity from "./circleEntity.js";
 export default class Enemy extends CircleEntity {
     currentMov: number
     targets: Position[]
+    color = "blue"
 
     constructor(x: number, y: number, size = 10){
         super(x,y,4,size)
@@ -40,7 +41,7 @@ export default class Enemy extends CircleEntity {
     
     draw(ctx: CanvasRenderingContext2D){
         ctx.strokeStyle = "black"
-        ctx.fillStyle = "blue"
+        ctx.fillStyle = this.color
 
         ctx.beginPath()
         ctx.arc(this.x, this.y, this.size, 0, 2*Math.PI)

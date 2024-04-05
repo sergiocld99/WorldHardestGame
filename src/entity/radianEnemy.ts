@@ -19,10 +19,12 @@ export default class RadianEnemy extends Enemy {
             if (deltaX < 0) this.degrees = 0
             else this.degrees = 180
         }
+
+        this.speed = 2
     }
 
     moveAuto(): void {
-        this.degrees = (this.degrees + 2) % 360
+        this.degrees = (this.degrees + this.speed) % 360
         const radian = this.degrees * Math.PI / 180
         this.x = this.centre[0] + this.radius * Math.cos(radian)
         this.y = this.centre[1] + this.radius * Math.sin(radian)

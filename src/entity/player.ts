@@ -12,8 +12,8 @@ export default class Player extends Entity {
     }
 
     reset(){
-        this.x = this.spawnPos[0]
-        this.y = this.spawnPos[1]
+        this.x = this.spawnPos[0] + (Math.random() - 0.5) * this.size
+        this.y = this.spawnPos[1] + (Math.random() - 0.5) * this.size
     }
 
     setSpawn(centre: Position){

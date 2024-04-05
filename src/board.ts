@@ -72,6 +72,7 @@ export default class Board {
                 this.eraseRow(0,1,5)
                 break
             case 4:
+            case 5:
                 this.addSpawnArea(0,6,2,3)
                 this.addSpawnArea(6,0,3,2)
                 this.placeArea(0,0,6,3,CellType.EMPTY,true)
@@ -85,7 +86,7 @@ export default class Board {
                 this.placeArea(4,3,1,1,CellType.EMPTY,true)
                 this.placeArea(4,10,1,1,CellType.EMPTY,true)
                 break
-            case 5:
+            case 6:
                 this.placeArea(0,0,this.cols,3,CellType.EMPTY,true)
                 this.placeArea(6,0,2,this.rows-6,CellType.EMPTY)
                 this.addSpawnArea(3,0,2,1)

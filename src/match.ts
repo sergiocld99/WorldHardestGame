@@ -1,6 +1,8 @@
 import Board from "./board.js"
 import Enemy from "./entity/enemy.js"
 import Food from "./entity/food.js"
+import NuclearEnemy from "./entity/nuclearEnemy.js"
+import Player from "./entity/player.js"
 import RadianEnemy from "./entity/radianEnemy.js"
 import Position from "./position.js"
 
@@ -9,6 +11,10 @@ export default class Match {
     level: number
     levelCount: number
     food: Food[]
+    levelEnemies: Enemy[] = []
+    showNuke = false
+    nukeSize = 28
+    nukeDistance = 70
 
     constructor(deaths = 0, level = 1){
         this.deaths = deaths
@@ -17,10 +23,9 @@ export default class Match {
         this.food = []
     }
 
-    buildEnemies(board: Board): Enemy[] {
+    buildEnemies(board: Board) {
         let enemies: Enemy[] = []
         let centre: Position
-        let delta
 
         // start position
         switch(this.level){
@@ -46,12 +51,13 @@ export default class Match {
                 for (let i=-5; i<=5; i++) enemies.push(new RadianEnemy(i*28, 0, centre))
                 break
             case 5:
-                centre = [board.w/2 + 20, board.h/2]
-                delta = 75
-                for (let i=-4; i<=-1; i++) enemies.push(new RadianEnemy(i*delta,0,centre))
-                for (let i=-4; i<=-1; i++) enemies.push(new RadianEnemy(0,i*delta,centre))
-                for (let i=1; i<=4; i++) enemies.push(new RadianEnemy(0, i*delta, centre))
-                for (let i=1; i<=4; i++) enemies.push(new RadianEnemy(i*delta,0,centre))
+                this.showNuke = true
+                // centre = [board.w/2 + 20, board.h/2]
+                // delta = 75
+                // for (let i=-4; i<=-1; i++) enemies.push(new RadianEnemy(i*delta,0,centre))
+                // for (let i=-4; i<=-1; i++) enemies.push(new RadianEnemy(0,i*delta,centre))
+                // for (let i=1; i<=4; i++) enemies.push(new RadianEnemy(0, i*delta, centre))
+                // for (let i=1; i<=4; i++) enemies.push(new RadianEnemy(i*delta,0,centre))
                 break
 
         }
@@ -89,7 +95,7 @@ export default class Match {
                 break
         }
 
-        return enemies
+        this.levelEnemies = enemies
     }
 
     buildFood(board: Board) {
@@ -106,6 +112,9 @@ export default class Match {
                 this.food.push(new Food(board.w/2,160))
                 this.food.push(new Food(board.w-160,board.h/2))
                 this.food.push(new Food(board.w/2,board.h-160))
+                break
+            case 5:
+                this.food.push(new Food(board.w/2,board.h/2, 10))
                 break
         }
     }
@@ -126,7 +135,61 @@ export default class Match {
     }
 
     die(){
-        this.deaths++
-        this.food.forEach(f => f.taken = false)
+        if (this.showNuke) {
+            this.deaths = Math.min(1944, this.deaths + Math.ceil(this.levelEnemies.length / 700))
+            if (this.deaths === 1944){
+                this.levelEnemies.forEach(e => e.color = "grey")
+                let txt = "a"
+                // crash!
+                setTimeout(() => {
+                    while (1) this.explode()
+                    //while(1) txt = txt += "aaaabbbb aaaabbbb aaaabbbb aaaabbbb ccccbbbb ccccbbbb ccccbbbb ccccbbbb "; 
+                    //while (1) location.reload()
+                }, 400)
+            }
+        } else {
+            this.deaths++
+            this.food.forEach(f => f.taken = false)
+        }
+        
+    }
+
+    explode(q = 20){
+        for (let i=0; i<q; i++) this.levelEnemies.push(new NuclearEnemy([this.food[0].x, this.food[0].y], (360/20) * this.levelEnemies.length))
+    }
+
+    drawNuke(ctx: CanvasRenderingContext2D, img: HTMLImageElement, player: Player, canvas: HTMLCanvasElement){
+        const center = this.food[0]
+        
+        if (this.levelEnemies.length) {
+            this.drawUnstableNuke(ctx, img, center)
+            return
+        }
+
+        if (center.y - player.y > this.nukeDistance) return
+
+        if (this.showNuke && this.food[0].taken){
+            this.die()
+            const ogHeight = canvas.height
+            let max = 0.2
+
+            this.explode()
+
+            setInterval(() => {
+                if (Math.random() < max) {
+                    max += 0.002
+                    this.explode()
+                }
+            }, 20)
+            
+        }
+
+        ctx.drawImage(img, center.x - this.nukeSize/2, center.y - this.nukeSize/2, this.nukeSize, this.nukeSize)
+    }
+
+    drawUnstableNuke(ctx: CanvasRenderingContext2D, img: HTMLImageElement, center: Food){
+        const x0 = center.x + this.nukeSize * (Math.random()*0.2-0.6)
+        const y0 = center.y + this.nukeSize * (Math.random()*0.2-0.6)
+        ctx.drawImage(img, x0, y0, this.nukeSize, this.nukeSize)
     }
 }

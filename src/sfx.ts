@@ -1,5 +1,6 @@
-export function playSound(name: string){
+export function playSound(name: string, volume = 100){
     const snd = new Audio(name + ".mp3")
+    snd.volume = volume / 100
     snd.play()
 }
 

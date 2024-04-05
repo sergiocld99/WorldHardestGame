@@ -15,9 +15,10 @@ function returnDirection(key: string): Direction | null {
 
 const canvas = document.querySelector("canvas")!
 const canvasCtx = canvas.getContext("2d")!
+const nukeImg = document.getElementById("nuke") as HTMLImageElement
 const deathTv = document.getElementById("deaths") as HTMLParagraphElement
 const levelTv = document.getElementById("level") as HTMLParagraphElement
-const LEVEL_START = 1
+const LEVEL_START = 3
 
 // objects
 const match = new Match(0, LEVEL_START)
@@ -26,7 +27,7 @@ board.build(match.level, canvas)
 
 // entities
 const player = new Player(match.getPlayerStartPos(board), 25)
-let enemies: Enemy[] = match.buildEnemies(board)
+match.buildEnemies(board)
 match.buildFood(board)
 
 // keyboard listener
@@ -51,7 +52,7 @@ setInterval(() => {
         if (isDirPressed) player.move(index, board)
     })
 
-    enemies.forEach(e => e.moveAuto())
+    match.levelEnemies.forEach(e => e.moveAuto())
     const untakedFood = match.getUntakenFood()
 
     // check if reached new spawn area
@@ -76,7 +77,7 @@ setInterval(() => {
                 // build entities
                 player.setSpawn(match.getPlayerStartPos(board))
                 player.reset()
-                enemies = match.buildEnemies(board)
+                match.buildEnemies(board)
                 match.buildFood(board)
             }
         }
@@ -91,22 +92,23 @@ setInterval(() => {
     })
 
     // check collision
-    enemies.forEach(e => {
+    match.levelEnemies.forEach(e => {
         if (e.touchesCube(player)){
-            playSound("punch")
+            playSound("punch", 10)
             player.reset()
             match.die()
-            deathTv.innerText = "Deaths: " + match.deaths
+            deathTv.innerText = "Attempt " + (match.deaths+1).toString()
         }
     })
 
     board.draw(canvasCtx)
     player.draw(canvasCtx)
-    enemies.forEach(e => e.draw(canvasCtx))
+    match.levelEnemies.forEach(e => e.draw(canvasCtx))
     match.food.forEach(f => f.draw(canvasCtx))
+    if (match.showNuke) match.drawNuke(canvasCtx, nukeImg, player, canvas)
 
     // html p update
-    levelTv.innerText = match.level + "/" + match.levelCount
+    levelTv.innerText = (match.level+0).toString() + "/30"
 }, 20)
 
 playMusicLoop()
