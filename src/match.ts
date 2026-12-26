@@ -136,13 +136,13 @@ export default class Match {
 
     die(){
         if (this.showNuke) {
-            this.deaths = Math.min(1944, this.deaths + Math.ceil(this.levelEnemies.length / 700))
+            this.deaths = Math.min(1944, this.deaths + Math.ceil(this.levelEnemies.length / 400))
             if (this.deaths === 1944){
                 this.levelEnemies.forEach(e => e.color = "grey")
                 let txt = "a"
                 // crash!
                 setTimeout(() => {
-                    while (1) this.explode()
+                    while (1) this.explode(20_000)
                     //while(1) txt = txt += "aaaabbbb aaaabbbb aaaabbbb aaaabbbb ccccbbbb ccccbbbb ccccbbbb ccccbbbb "; 
                     //while (1) location.reload()
                 }, 400)
@@ -171,7 +171,7 @@ export default class Match {
         if (this.showNuke && this.food[0].taken){
             this.die()
             const ogHeight = canvas.height
-            let max = 0.2
+            let max = 0.3
 
             this.explode()
 

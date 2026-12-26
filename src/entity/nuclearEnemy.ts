@@ -9,14 +9,14 @@ export default class NuclearEnemy extends RadianEnemy {
     constructor(centre: Position, initialDegrees = 0){
         super(0,0,centre)
         this.degrees = initialDegrees
-        this.speed = 2
+        this.speed = 3
         this.color = Math.random() < 0.5 ? "orange" : "red"
     }
 
     moveAuto(): void {
         if (this.expanding){
             //if (this.radius < this.maxRadius) {
-                this.radius += this.expansionRatio * 4
+                this.radius += this.expansionRatio * 5
                 this.expansionRatio * 0.5
             //} else this.expanding = false
         } else {

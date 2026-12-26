@@ -94,7 +94,7 @@ setInterval(() => {
     // check collision
     match.levelEnemies.forEach(e => {
         if (e.touchesCube(player)){
-            playSound("punch", 10)
+            playSound("punch", 30)
             player.reset()
             match.die()
             deathTv.innerText = "Attempt " + (match.deaths+1).toString()

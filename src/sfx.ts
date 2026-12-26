@@ -8,4 +8,5 @@ export function playMusicLoop(){
     const music = new Audio("music.mp3")
     music.loop = true
     music.play()
+    music.currentTime = 110
 }
